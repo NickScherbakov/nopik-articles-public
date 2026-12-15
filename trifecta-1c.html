@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>В отчёте 100 товаров. Где ещё пять? · Trifecta</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e32;--muted:#4e6465;--paper:#f7f7f1;--panel:#fff;--line:#d3dcd6;--teal:#086052;--sea:#d8f1e6;--rust:#9e3b18;--red:#ffe4d5;--blue:#284e9a;--blue-bg:#e1eaff;--mono:Consolas,"Liberation Mono",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 "Segoe UI",Arial,sans-serif}
+main,header,footer{width:min(1120px,calc(100% - 88px));margin:auto}
+header,footer,.row,.keys,.switch,.brand,.lead,.choice,.result-top{display:flex;align-items:center}
+header,footer,.row,.lead,.result-top{justify-content:space-between;gap:20px}
+header{height:74px;border-bottom:1px solid #c6d1ca}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:#022e27}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid #1c6acc;outline-offset:4px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-.7px;gap:9px}
+.brand svg{height:30px;width:33px}
+.brand span{margin-left:7px;padding-left:17px;border-left:1px solid #bac9c1;color:var(--muted);font:500 14px/1.3 "Segoe UI",sans-serif;letter-spacing:.1px}
+.out{font-size:15px;font-weight:650;text-decoration:none}
+.out:hover{text-decoration:underline}
+.lead{padding:34px 0 25px;align-items:flex-end}
+.eyebrow{font-size:12px;line-height:1.45;letter-spacing:1.7px;text-transform:uppercase;color:var(--teal);font-weight:750;margin:0 0 11px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:700;line-height:1.1}
+h1{font-size:clamp(34px,4.35vw,57px);letter-spacing:-.043em;text-wrap:balance}
+h1 em{font-family:Georgia,serif;color:#006554;font-weight:400;letter-spacing:-.045em;white-space:nowrap}
+.lead p:last-child{font-size:17px;color:var(--muted);margin:14px 0 0;max-width:820px}
+.switch{border:1px solid #c3d1c9;border-radius:11px;padding:4px;gap:4px;background:#e8ede7;max-width:100%;width:fit-content}
+.switch button{font-weight:650;border-radius:7px;padding:10px 19px;font-size:15px;line-height:1.3}
+.switch button[aria-pressed=true]{color:white;background:#143e3c;box-shadow:0 2px 3px #162d2c1a}
+.switch button:hover:not([aria-pressed=true]){background:#ffffffb0}
+.switch b{font:500 13px var(--mono);margin-right:7px;opacity:.86}
+.row>.hint{font-size:14px;color:var(--muted);text-align:right}
+.panel{display:grid;grid-template-columns: minmax(0,1.98fr) minmax(282px,1fr);margin:16px 0 0;border-radius:16px;overflow:hidden;border:1px solid #cdd9d0;background:var(--panel);box-shadow:0 4px 12px #1a3a3007}
+.map{padding:25px 28px 22px;min-width:0}
+h2{font-size:24px;letter-spacing:-.025em}
+.map .row{align-items:baseline;margin-bottom:20px}
+.map .row>span{font:14px var(--mono);color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px}
+.tile,.key{background:var(--sea);color:#144e3c;border:1px solid #c2e5d6}
+.tile{display:grid;place-items:center;min-height:33px;border-radius:5px;font:500 14px var(--mono);position:relative}
+.missing{color:var(--rust);background:var(--red);border:1.5px dashed #c45326;font-weight:700}
+.twice{color:var(--blue);background:var(--blue-bg);box-shadow:inset 0 0 0 2px var(--blue-bg);border:3px double #315cb2;font-weight:800}
+.keys{margin-top:16px;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.key{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.inspector{display:flex;flex-direction:column;background:#f2f6f2;border-left:1px solid var(--line);padding:26px 26px 24px;min-width:0}
+.inspector h3{font-size:22px;letter-spacing:-.02em;line-height:1.23;margin:0 0 9px}
+.inspector .summary{font-size:15px;color:#354c4f;min-height:68px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.metric{display:flex;flex-direction:column-reverse;align-items:start;gap:2px}
+.metric strong{font:600 clamp(24px,3vw,38px)/1.1 var(--mono);letter-spacing:-1px}
+.metric span{font-size:13px;color:var(--muted)}
+#lost{color:var(--rust)}
+#lost.clean{color:var(--teal)}
+.format{font:14px/1.5 var(--mono);color:var(--ink);margin:15px 0;overflow-wrap:anywhere}
+.export{display:flex;justify-content:center;align-items:center;gap:8px;font-size:15px;font-weight:650;padding:11px 15px;background:white;border-radius:8px;border:1px solid #a6bcb3;color:#144d46;margin-top:auto}
+.export:hover,.copy:hover{background:#e2f1e9;border-color:#94b1a2}
+.export svg{width:16px;height:16px}
+.note{display:flex;align-items:baseline;gap:10px;margin:14px 0 0;font-size:14px;color:var(--muted)}
+.note strong{color:var(--ink);white-space:nowrap}
+.reading{margin:40px 0 30px;padding:29px 0 0;border-top:1px solid #c6d1ca}
+.reading h2{font-size:30px}
+.reading .sub{color:var(--muted);margin:9px 0 19px}
+.choice{justify-content:space-between;gap:15px;padding:13px 0;border-bottom:1px solid var(--line)}
+.choice p{font-size:16px;font-weight:550}.choice p a{text-decoration-color:#8bada8;text-decoration-thickness:1px}.choice p a:hover{text-decoration-color:currentColor}
+.copy{display:inline-flex;align-items:center;justify-content:space-between;gap:14px;min-width:249px;min-height:44px;color:var(--teal);background:#fff;border:1px solid #c7d7cf;border-radius:7px;padding:8px 11px;font:14px var(--mono);text-align:left}
+.copy span{user-select:all;overflow-wrap:anywhere}.copy[data-copied=true]{background:var(--sea);border-color:#388870}.copy[data-copied=true] svg{display:none}.copy[data-copied=true]::after{content:"✓";font-weight:750}
+.copy svg{width:17px;height:17px;flex-shrink:0}
+.catalog{display:inline-flex;background:var(--teal);color:white;gap:18px;border-radius:8px;padding:12px 19px;font-weight:650;text-decoration:none;align-items:center;margin-top:22px}
+.catalog:hover{background:#064d43;color:white}
+#feedback{font-size:14px;color:var(--teal);font-weight:550}
+.feedback-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px}
+footer{padding:4px 0 30px;color:var(--muted);font-size:13px}
+footer span:last-child{white-space:nowrap}
+noscript{display:block;color:var(--rust);margin:12px 0}
+@media(min-width:1150px){.tile{min-height:37px}.inspector{padding:29px}.inspector .summary{font-size:16px}}
+@media(max-width:980px){main,header,footer{width:calc(100% - 52px)}.map,.inspector{padding:20px}.tiles{gap:4px}.tile{font-size:13px}.row>.hint{display:none}.switch{width:100%}.switch button{flex:1}.metrics{gap:4px}.metric span{font-size:12px}.keys{gap:10px}}
+@media(max-width:860px){.panel{grid-template-columns:100%}.inspector{grid-row:1;border-left:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-content:center}.inspector .metrics{grid-column:1;grid-row:1;border:0;margin:0;padding-bottom:10px}.result{grid-column:2;grid-row:1/3}.export{grid-column:1;grid-row:2}.map{padding:22px}.tile{font-size:14px}.format{margin:8px 0 0}.lead{padding-top:27px}.inspector .summary{min-height:0}}
+@media(max-width:620px){
+ main,header,footer{width:calc(100% - 32px)}header{height:59px}.brand{font-size:20px}.brand svg{width:26px;height:26px}.brand span{display:none}
+ .lead{padding:22px 0 17px}.lead p:last-child{font-size:15px;margin-top:10px}.out{font-size:13px}.eyebrow{font-size:11px;letter-spacing:1.3px}.panel{margin-top:12px}
+ .switch{gap:2px;padding:3px}.switch button{min-height:44px;padding:10px 3px;font-size:13px}.switch b{display:none}
+ .map,.inspector{padding:16px}.map .row{margin-bottom:13px}.map h2{font-size:20px}.map .row>span{font-size:12px}
+ .inspector{display:flex}.metrics{margin-bottom:7px!important;gap:10px}.inspector h3{font-size:20px}.format{margin-bottom:14px}
+ .metric span{font-size:13px}.metric strong{font-size:26px}.keys{font-size:12px;gap:8px 12px;margin-top:12px}.key{width:12px;height:12px;margin-right:4px}
+ .tile{min-height:27px;font-size:12px}.tiles{gap:3px;grid-template-columns:repeat(10,minmax(0,1fr))}
+ .note{display:block;font-size:13px}.note strong{margin-right:4px}.reading{margin-top:28px;padding-top:22px}.reading h2{font-size:25px}.reading .sub{font-size:15px;margin-bottom:5px}
+ .choice{align-items:flex-start;flex-direction:column;gap:9px}.copy{width:100%;min-width:0;padding:11px 12px}.feedback-bar{gap:8px}
+ footer{display:block}footer span{display:block;margin:7px 0}.catalog{justify-content:center;width:100%}
+}
+@media(max-width:380px){.tiles{grid-template-columns:repeat(7,minmax(0,1fr))}.switch button{font-size:12px}.map,.inspector{padding:12px}.switch button{min-height:44px}.map .row{gap:6px}.map h2{font-size:18px}}
+@media print{body{background:#fff}main,header,footer{width:100%}.switch button[aria-pressed=false],.export,.copy svg,.catalog,.out,.feedback-bar{display:none}.panel{break-inside:avoid}.reading{break-before:page}.tiles{grid-template-columns:repeat(15,1fr)}.tile{min-height:25px}.inspector{display:flex}.tile,.switch button[aria-pressed=true]{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 36 32"><path fill="#086052" d="M1 30 18 1l5 8-12 21z"/><path fill="#138a76" d="m14 30 11-19 5 8-6 11z"/><path fill="#dc7039" d="m27 30 5-9 4 9z"/></svg>Trifecta<span>Практика 1С</span></div>
+ <a class="out" target="_blank" rel="noopener noreferrer" href="https://nickscherbakov.github.io/ninel-s-articles-tracker/#searchInput">Каталог Ninel_S ↗</a>
+</header>
+<main>
+ <div class="lead"><div>
+  <p class="eyebrow">Проверка запроса · Учебный пример</p>
+  <h1>В отчёте 100 товаров. <em>Где ещё пять?</em></h1>
+  <p>На складе 105 товаров. Сравните три отчёта. В каком из них каждый код со склада встречается ровно один раз?</p>
+ </div></div>
+ <div class="row">
+  <div class="switch" role="group" aria-label="Варианты отчёта">
+   <button type="button" aria-pressed="true" data-mode="limit"><b aria-hidden="true">01</b>Первые 100</button>
+   <button type="button" aria-pressed="false" data-mode="all"><b aria-hidden="true">02</b>Без лимита</button>
+   <button type="button" aria-pressed="false" data-mode="duplicate"><b aria-hidden="true">03</b>С дублем</button>
+  </div>
+  <span class="hint">Выберите один из трёх отчётов</span>
+ </div>
+ <noscript>Для переключения отчётов нужен JavaScript. Фразы для поиска доступны ниже.</noscript>
+ <section class="panel" aria-labelledby="map-title">
+  <div class="map">
+   <div class="row"><h2 id="map-title">Товары на складе</h2><span>Коды 001–105</span></div>
+   <div class="tiles" id="tiles" aria-hidden="true"></div>
+   <div class="keys" aria-hidden="true"><span><i class="key"></i>Один раз</span><span><i class="key missing"></i>Нет в отчёте</span><span><i class="key twice"></i>Дважды</span></div>
+  </div>
+  <div class="inspector">
+   <div class="metrics">
+    <div class="metric"><span>Строк</span><strong id="rows">100</strong></div>
+    <div class="metric"><span>Разных кодов</span><strong id="unique">100</strong></div>
+    <div class="metric"><span>Пропущено</span><strong id="lost">5</strong></div>
+   </div>
+   <div class="result" role="status" aria-live="polite" aria-atomic="true">
+    <h3 id="verdict">Не хватает пяти товаров</h3>
+    <p class="summary" id="reason">Коды отсортированы по возрастанию. Ограничение «ПЕРВЫЕ 100» отсекает последние пять строк.</p>
+    <p class="format" id="difference">Нет 101, 102, 103, 104, 105</p>
+   </div>
+   <button type="button" class="export" id="export"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Сохранить сверку в CSV</button>
+  </div>
+ </section>
+ <p class="note"><strong>Как устроен пример.</strong> Браузер считает, сколько раз каждый код попал в отчёт. Данные вымышлены. Подключение к 1С не требуется.</p>
+ <section class="reading" aria-labelledby="reading-title">
+  <p class="eyebrow">Из каталога Ninel_S</p>
+  <h2 id="reading-title">Что ещё проверить в работе ИИ</h2>
+  <p class="sub">Нажмите на вопрос, чтобы открыть карточку Ninel_S. Если браузер покажет начало каталога, скопируйте фразу кнопкой рядом и вставьте в поиск.</p>
+  <div class="choice"><p><a rel="noopener noreferrer" href="https://nickscherbakov.github.io/ninel-s-articles-tracker/#searchInput:~:text=%D0%BA%D0%B0%D0%BA%20%D0%BD%D0%B5%D0%B9%D1%80%D0%BE%D1%81%D0%B5%D1%82%D1%8C%20%D1%82%D0%B8%D1%85%D0%BE%20%D0%BF%D0%BE%D1%82%D0%B5%D1%80%D1%8F%D0%BB%D0%B0%205%20%D1%82%D0%BE%D0%B2%D0%B0%D1%80%D0%BE%D0%B2%20%D0%BD%D0%B0%20%D1%81%D0%BA%D0%BB%D0%B0%D0%B4%D0%B5%201%D0%A1" target="_blank">Все ли товары попали в отчёт?</a></p><button type="button" class="copy"><span>ПЕРВЫЕ 100</span></button></div>
+  <div class="choice"><p><a rel="noopener noreferrer" href="https://nickscherbakov.github.io/ninel-s-articles-tracker/#searchInput:~:text=%D0%9F%D0%B5%D1%80%D0%B2%D1%8B%D0%B9%20%D0%BF%D1%80%D0%BE%D0%BC%D0%BF%D1%82%20%D0%B4%D0%BB%D1%8F%20BSL" target="_blank">Существует ли реквизит, который предложил ИИ?</a></p><button type="button" class="copy"><span>Первый промпт для BSL</span></button></div>
+  <div class="choice"><p><a rel="noopener noreferrer" href="https://nickscherbakov.github.io/ninel-s-articles-tracker/#searchInput:~:text=%D0%B0%D0%B3%D0%B5%D0%BD%D1%82%20%D0%B6%D0%B4%D1%91%D1%82%20%D0%B2%D0%B0%D1%88%D0%B5%D0%B3%D0%BE" target="_blank">Ждёт ли агент разрешения перед записью?</a></p><button type="button" class="copy"><span>агент ждёт вашего</span></button></div>
+  <div class="choice"><p><a rel="noopener noreferrer" href="https://nickscherbakov.github.io/ninel-s-articles-tracker/#searchInput:~:text=%D0%B4%D0%B2%D0%B0%20%D1%81%D0%B2%D0%B8%D0%B4%D0%B5%D1%82%D0%B5%D0%BB%D1%8F%20%D0%B4%D0%BB%D1%8F%20%D0%B0%D0%B3%D0%B5%D0%BD%D1%82%D0%B0" target="_blank">Что делать, если ответ сервиса расходится с экраном 1С?</a></p><button type="button" class="copy"><span>два свидетеля для агента</span></button></div>
+  <div class="feedback-bar"><a class="catalog" href="https://nickscherbakov.github.io/ninel-s-articles-tracker/#searchInput" target="_blank" rel="noopener noreferrer">Открыть поиск по каталогу <span aria-hidden="true">↗</span></a><span role="status" id="feedback"></span></div>
+ </section>
+</main>
+<footer><span>Пример и подборка бесплатны. У материалов по внешним ссылкам могут быть свои условия доступа.</span><span>Trifecta · 1.0</span></footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const stock = Array.from({length:105}, (_, i) => String(i+1).padStart(3, '0'));
+const modes = {
+ limit: {
+   report: stock.slice(0,100),
+   verdict: 'Не хватает пяти товаров',
+   reason: 'Коды отсортированы по возрастанию. Ограничение «ПЕРВЫЕ 100» отсекает последние пять строк.'
+ },
+ all: {
+   report: stock.slice(),
+   verdict: 'Все товары на месте',
+   reason: 'Каждый код со склада есть в отчёте ровно один раз. Выберите «С дублем» и посмотрите, достаточно ли просто сосчитать строки.'
+ },
+ duplicate: {
+   report: stock.map(code => code === '083' ? '027' : code).sort(),
+   verdict: 'Один товар посчитали дважды',
+   reason: 'Строк по-прежнему 105. Но код 027 встретился дважды, а 083 исчез. Чтобы заметить подмену, нужно сравнить коды и число их повторов.'
+ }
+};
+function compare(expected, received) {
+  const count = new Map();
+  for(const key of received) count.set(key, (count.get(key) || 0) + 1);
+  const items = expected.map(code => ({code, hits:count.get(code) || 0}));
+  return {items, rows:received.length, unique:count.size,
+    absent:items.filter(i => !i.hits).map(i => i.code),
+    repeated:items.filter(i => i.hits > 1).map(i => i.code)};
+}
+function csv(rows) {
+  const data = rows.map(r => [r.code, 1, r.hits, r.hits-1].join(';'));
+  return '\uFEFFКод;На складе;В отчёте;Разница\r\n' + data.join('\r\n') + '\r\n';
+}
+let current;
+function selectReport(mode) {
+  const scenario = modes[mode];
+  const result = compare(stock,scenario.report);
+  current = {mode, result};
+  for(const button of document.querySelectorAll('[data-mode]')) {
+    button.setAttribute('aria-pressed',String(button.dataset.mode === mode));
+  }
+  byId('tiles').replaceChildren(...result.items.map(({code,hits})=>{
+    const cell = document.createElement('span');
+    cell.className = 'tile' + (hits === 0 ? ' missing' : hits > 1 ? ' twice' : '');
+    cell.textContent = code;
+    cell.title = 'Код ' + code + ' · в отчёте ' + hits;
+    return cell;
+  }));
+  byId('rows').textContent = result.rows;
+  byId('unique').textContent = result.unique;
+  byId('lost').textContent = result.absent.length;
+  byId('lost').classList.toggle('clean',!result.absent.length);
+  byId('verdict').textContent = scenario.verdict;
+  byId('reason').textContent = scenario.reason;
+  byId('difference').textContent = [
+    result.absent.length ? 'Нет ' + result.absent.join(', ') : '',
+    result.repeated.length ? 'Повтор ' + result.repeated.join(', ') : ''
+  ].filter(Boolean).join(' · ') || '105 из 105 · без повторов';
+}
+for(const button of document.querySelectorAll('[data-mode]')) {
+  button.addEventListener('click',()=>selectReport(button.dataset.mode));
+}
+byId('export').addEventListener('click',()=>{
+  const address = URL.createObjectURL(new Blob([csv(current.result.items)], {type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = address;
+  link.download = 'trifecta-' + current.mode + '.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(address),30000);
+});
+for(const button of document.querySelectorAll('.copy')){
+  const label = button.querySelector('span'), text = label.textContent;
+  button.setAttribute('aria-label','Скопировать фразу «' + text + '»');
+  button.title = 'Скопировать фразу для поиска';
+  button.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4.5 13H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v.5"/></svg>');
+  button.addEventListener('click',async ()=>{
+    let message, copied = false;
+    try{
+      await navigator.clipboard.writeText(text);
+      copied = true;
+      message = 'Скопировано «' + text + '»';
+    } catch {
+      const selection = window.getSelection(), range = document.createRange();
+      range.selectNodeContents(label);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      message = 'Фраза выделена. Скопируйте её вручную.';
+    }
+    for(const item of document.querySelectorAll('.copy')) item.removeAttribute('data-copied');
+    if(copied) button.setAttribute('data-copied','true');
+    byId('feedback').textContent = message;
+  });
+}
+selectReport('limit');
+</script>
+</body>
+</html>
